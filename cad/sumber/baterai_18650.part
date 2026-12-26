@@ -1,0 +1,17 @@
+partdown 3
+part "Baterai 18650" {
+  bought
+  material "304 stainless"
+  color "#7fbf4d"
+  designation "Sel 18650 Li-ion 3,7 V BARU, merek jelas dari penjual tepercaya, minimal 2000 mAh dan 5 A terus-menerus, strip nikel terpasang pabrik, 18,4 x 65 mm, tanpa proteksi. Jangan bekas laptop atau power bank"
+  mass 47 g
+  sketch body_plan on xy(-32.5 mm) { outline = circle(d: 18.4 mm) }
+  body = extrude(body_plan, 64.2 mm)
+  wrap = chamfer(edges(body.end, body.sides) + edges(body.start, body.sides), 0.5 mm)
+  sketch plus_plan on body.end { outline = circle(d: 8 mm) }
+  plus = extrude(plus_plan, 0.8 mm)
+  color plus "#cfd3d6"
+  color body.start "#cfd3d6"
+  color body.end "#f4f4f0"
+  frame middle = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

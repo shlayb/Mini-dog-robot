@@ -1,0 +1,16 @@
+partdown 3
+part "Lengan servo" {
+  bought
+  material "PA12"
+  color "#f6f6f4"
+  designation ""
+  // rough: the single-arm horn from the servo's bag. z = 0 is the outer face.
+  sketch arm_plan on xy(-1.5 mm) { outline = slot(from: [0, 0], to: [14 mm, 0], width: 7 mm, end_width: 4 mm) }
+  arm = extrude(arm_plan, 1.5 mm)
+  sketch hub_plan on xy(-4.2 mm) { outline = circle(d: 7 mm) }
+  hub = extrude(hub_plan, 4.2 mm)
+  spline = hole(hub.bottom, at: [0, 0], d: 4.9 mm, depth: 3.7 mm)
+  screw = hole(arm.top, at: [0, 0], d: 2.4 mm)
+  small_holes = hole(arm.top, at: [[7 mm, 0], [10.4 mm, 0], [14.4 mm, 0]], d: 1.6 mm)
+  frame face = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,92 @@
+partdown 3
+part "Tutup punggung" {
+  material "PETG"
+  color "#e39a5b"
+  made by print(walls: 3, infill: 100, supports: false)
+  or made by print, material "PLA"
+  or made by print(process: "SLS"), material "PA12"
+
+  use badan = part("badan.part")
+  param rise = 13.4 mm in 13.4..20 mm "Tinggi tutup"
+  param soft = 3.5 mm in 2..4 mm "Kelembutan tepi"
+  let wall = 2.4 mm
+  // why: 2 mm cracked beside the head screws and corner columns in a fall from about 40 cm.
+  let roof = 3 mm
+  let z0 = badan.height
+  let top_z = z0 + rise
+  let roof_z = top_z - roof
+  // Screw heads sink in to here, so M3 x 8 screws reach the head and tail.
+  let screw_z = top_z - 2 mm
+  let press_z = badan.servo_top + 0.1 mm
+  let tail_y = badan.hl - 16 mm
+  let head_y = -badan.hl + 12 mm
+
+  // Soft back edge: 45 degrees where it meets the print bed, then rounded into the walls.
+  sketch plan on xy(z0) { outline = rect(badan.width, badan.length, corner: 9 mm) }
+  cover = extrude(plan, rise)
+  slope = chamfer(edges(cover.top, cover.sides), soft)
+  soft_side = fillet(edges(slope, cover.sides), 7 mm)
+  hollow = shell(open: cover.bottom, wall: wall, except: [[cover.top, roof]])
+
+  // Tongues reach down from the side walls and hold the servos on the floor.
+  sketch tongue_plan on xy(z0 + 1 mm) {
+    one = rect(wall, 22.8 mm, center: [badan.hw - wall / 2, badan.hip_y - 5.5 mm])
+    pair = one + mirror(one, across: y)
+    outline = pair + mirror(pair, across: x)
+  }
+  tongues = extrude(tongue_plan, z0 + 1 mm - press_z, down: true)
+
+  // Columns for the four lid screws, which come up from the belly.
+  sketch column_plan on xy(z0) { outline = repeat(circle(d: 8.4 mm), at: badan.lid_screws) & rect(badan.width - 4.6 mm, badan.length - 4.6 mm, corner: 6.7 mm) }
+  columns = extrude(column_plan, rise - roof + 0.3 mm)
+  lid_pilots = hole(columns.start, at: grid(center: [0, 0], count: [2, 2], step: [2 * badan.screw_x, 2 * badan.screw_y]), d: 2.5 mm, depth: 8 mm)
+
+  // why: a nose or ear that lands first pries the head up, so the roof is thick around its screws, and a beam ties it to the walls.
+  sketch head_pad_plan on xy(roof_z + 0.4 mm) {
+    pad = rect(43.2 mm, 20 mm, center: [-9.2 mm, -37.7 mm])
+    beam = rect(62 mm, 6 mm, center: [0, -44.7 mm])
+    outline = (pad + beam) & rect(badan.width - 4.6 mm, badan.length - 4.6 mm, corner: 6.7 mm)
+  }
+  head_pad = extrude(head_pad_plan, 1.9 mm, down: true)
+  // Two pads carry the tail's screws, one on each side of the deck's spine and clear of the charger's USB socket.
+  sketch tail_pad_plan on xy(roof_z + 0.4 mm) { pads = rect(17.6 mm, 11.2 mm, center: [-9.2 mm, 34 mm]) + rect(14.8 mm, 11.2 mm, center: [10.6 mm, 34 mm]) }
+  tail_pads = extrude(tail_pad_plan, 1.4 mm, down: true)
+  sketch well_plan on xy(screw_z) { wells = repeat(circle(d: 6.8 mm), at: [[-8.2 mm, tail_y], [8.2 mm, tail_y], [-8 mm, head_y], [8 mm, head_y]]) }
+  screw_wells = cut(well_plan, depth: 4 mm)
+
+  // These feet keep the deck down at its two ends; the deck's own spine meets the roof over the cell.
+  sketch press_plan on xy(roof_z + 0.4 mm) { feet = rect(9 mm, 2.4 mm, center: [-19 mm, -33.6 mm]) + rect(6 mm, 2.4 mm, center: [6 mm, badan.hl - 6 mm]) }
+  deck_feet = extrude(press_plan, roof_z - badan.deck_z - 1.3 mm, down: true)
+  // Stop behind the TP4056: takes the push of the charging plug.
+  sketch stop_plan on xy(roof_z + 0.4 mm) { stop = rect(8 mm, 2 mm, center: [-9.5 mm, 17.7 mm]) }
+  charger_stop = extrude(stop_plan, 4.8 mm, down: true)
+  // Head room over the USB sockets of the ESP32-C3 SuperMini and the TP4056.
+  sketch room_plan on xy(top_z - 1.2 mm) { recess = rect(10 mm, 12 mm, center: [-25 mm, 2.93 mm]) }
+  usb_room = cut(room_plan, depth: 1.9 mm)
+  sketch charge_room_plan on xy(top_z - 2 mm) { recess = rect(11 mm, 7.8 mm, center: [-9.5 mm, 43.7 mm]) }
+  charge_room = cut(charge_room_plan, depth: 1.1 mm)
+
+  // Plug openings, open at the top so that any USB-C plug fits: TP4056 behind, ESP32-C3 SuperMini on the left.
+  // Their lower corners slope 45 degrees, which leaves an 8.4 mm bridge when the lid prints upside down.
+  let mouth = formula(mid, low, is: polygon([[mid - 4.2 mm, low], [mid + 4.2 mm, low], [mid + 6.4 mm, low + 2.2 mm], [mid + 6.4 mm, 40 mm], [mid - 6.4 mm, 40 mm], [mid - 6.4 mm, low + 2.2 mm]]))
+  sketch charge_plan on cover.back { charge = mouth(9.5 mm, 25 mm) }
+  charge_port = cut(charge_plan, depth: 5 mm)
+  sketch data_plan on cover.left { data = mouth(-2.93 mm, 26.4 mm) }
+  data_port = cut(data_plan, depth: 5.6 mm)
+  // Vents above the charger, which runs warm.
+  sketch vent_plan on cover.top { vents = repeat(slot(from: [0, 21 mm], to: [0, 26 mm], width: 2 mm), at: [[-12 mm, 0], [-8 mm, 0], [-4 mm, 0], [4 mm, 0], [8 mm, 0], [12 mm, 0]]) }
+  vents = cut(vent_plan, depth: roof + 0.2 mm)
+
+  // Screw holes for the head and the tail, two each, so neither can twist.
+  sketch small_hole_plan on xy(top_z) { holes = repeat(circle(d: 3.4 mm), at: [[-8.2 mm, tail_y], [8.2 mm, tail_y], [-8 mm, head_y], [8 mm, head_y]]) }
+  head_tail_holes = cut(small_hole_plan, depth: 6 mm)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(cover.top, at: [0, 0])
+  frame tail_seat = place(origin: [0, tail_y, top_z], z: [0, 0, 1], x: [1, 0, 0])
+  frame head_seat = place(origin: [0, -badan.hl, top_z], z: [0, 0, 1], x: [1, 0, 0])
+  frame tail_screw = place(origin: [8.2 mm, tail_y, screw_z], z: [0, 0, -1], x: [1, 0, 0])
+  frame tail_screw_b = place(origin: [-8.2 mm, tail_y, screw_z], z: [0, 0, -1], x: [1, 0, 0])
+  frame head_screw_a = place(origin: [-8 mm, head_y, screw_z], z: [0, 0, -1], x: [1, 0, 0])
+  frame head_screw_b = place(origin: [8 mm, head_y, screw_z], z: [0, 0, -1], x: [1, 0, 0])
+}

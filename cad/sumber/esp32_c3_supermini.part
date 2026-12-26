@@ -1,0 +1,55 @@
+partdown 3
+part "ESP32-C3 SuperMini" {
+  bought
+  material "FR4" (density: 1850 kg/m3)
+  color "#17191d"
+  designation "ESP32-C3 SuperMini"
+  mass 3 g
+  // Board 22.5 x 18 mm. z = 0 is the top of the perfboard, +Y is the USB-C end.
+  sketch board_plan on xy(2.5 mm) {
+    board = rect(18 mm, 22.5 mm, corner: 1 mm)
+    pads = repeat(circle(d: 1 mm), at: row(from: [-7.62 mm, -8.89 mm], to: [-7.62 mm, 8.89 mm], count: 8)) + repeat(circle(d: 1 mm), at: row(from: [7.62 mm, -8.89 mm], to: [7.62 mm, 8.89 mm], count: 8))
+    outline = board - pads
+  }
+  board = extrude(board_plan, 1 mm)
+  sketch strip_plan on xy { strips = repeat(rect(2.5 mm, 20.3 mm), at: [[-7.62 mm, 0], [7.62 mm, 0]]) }
+  pin_strips = extrude(strip_plan, 2.5 mm)
+  // Two rows of eight gold pins at 2.54 mm.
+  sketch pin_plan on xy(-3 mm) {
+    left = repeat(rect(0.64 mm, 0.64 mm), at: row(from: [-7.62 mm, -8.89 mm], to: [-7.62 mm, 8.89 mm], count: 8))
+    right = repeat(rect(0.64 mm, 0.64 mm), at: row(from: [7.62 mm, -8.89 mm], to: [7.62 mm, 8.89 mm], count: 8))
+    outline = left + right
+  }
+  pins = extrude(pin_plan, 7.3 mm)
+  color pins "#e0b84a"
+  // USB-C socket, overhanging the short edge a little.
+  sketch usb_plan on xz(-12.4 mm) { shell = rect(8.9 mm, 3.2 mm, center: [0, 5.1 mm], corner: 1.4 mm) }
+  usb = extrude(usb_plan, 7.3 mm)
+  sketch mouth_plan on usb.start { mouth = rect(8.1 mm, 2.4 mm, center: [0, 5.1 mm], corner: 1.1 mm) - rect(6 mm, 0.7 mm, center: [0, 5.1 mm]) }
+  usb_mouth = cut(mouth_plan, depth: 5 mm)
+  color usb "#c9ccd1"
+  // Bare ESP32-C3 chip, no metal can.
+  sketch chip_plan on board.top { chip = rect(5 mm, 5 mm, center: [0, -1.5 mm]) }
+  chip = extrude(chip_plan, 0.9 mm)
+  color chip "#4a4e55"
+  sketch dot_plan on chip.top { dot = circle(d: 0.7 mm, center: [-1.8 mm, 0.3 mm]) }
+  dot = cut(dot_plan, depth: 0.1 mm)
+  // Ceramic antenna at the end opposite the USB.
+  sketch antenna_plan on board.top { antenna = rect(7 mm, 2 mm, center: [0, -9.4 mm]) }
+  antenna = extrude(antenna_plan, 1 mm)
+  color antenna "#d8574a"
+  // BOOT and RST buttons beside the USB socket, then crystal, regulator and small parts.
+  sketch button_plan on board.top { buttons = repeat(rect(2.4 mm, 3 mm), at: [[-4.9 mm, 2.7 mm], [4.9 mm, 2.7 mm]]) }
+  buttons = extrude(button_plan, 0.8 mm)
+  color buttons "#d5d7da"
+  sketch cap_plan on buttons.top { caps = repeat(circle(d: 1.2 mm), at: [[-4.9 mm, 2.7 mm], [4.9 mm, 2.7 mm]]) }
+  button_caps = extrude(cap_plan, 0.4 mm)
+  color button_caps "#f7f7f5"
+  sketch crystal_plan on board.top { crystal = rect(2.5 mm, 2 mm, center: [-4.6 mm, -2.6 mm]) }
+  crystal = extrude(crystal_plan, 0.6 mm)
+  color crystal "#c9ccd1"
+  sketch bits_plan on board.top { bits = repeat(rect(0.6 mm, 1.1 mm), at: [[4 mm, -1 mm], [5 mm, -1 mm], [4 mm, -3.4 mm], [5 mm, -3.4 mm], [-1.6 mm, -5.6 mm], [0, -5.6 mm], [1.6 mm, -5.6 mm]]) }
+  bits = extrude(bits_plan, 0.5 mm)
+  color bits "#b98d54"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,18 @@
+partdown 3
+part "Sekrup M3" {
+  bought
+  material "304 stainless"
+  color "#c4c8cc"
+  designation "Sekrup tapping plastik M3 x 8 kepala bulat"
+  param length = 8 mm in 3..20 mm "Panjang"
+  // z = 0 is the underside of the head.
+  sketch head_plan on xy { outline = circle(d: 5.5 mm) }
+  head = extrude(head_plan, 2 mm)
+  dome = chamfer(edges(head.end), 0.6 mm)
+  sketch shank_plan on xy { outline = circle(d: 3 mm) }
+  shank = extrude(shank_plan, length, down: true)
+  tip = chamfer(edges(shank.end), 0.75 mm)
+  sketch cross_plan on head.end { cross = rect(3.03 mm, 0.77 mm) + rect(0.77 mm, 3.03 mm) }
+  cross = cut(cross_plan, depth: 0.9 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

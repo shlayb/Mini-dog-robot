@@ -1,0 +1,28 @@
+partdown 3
+part "MPU6050" {
+  bought
+  material "FR4" (density: 1850 kg/m3)
+  color "#2456a6"
+  designation "Modul MPU6050 GY-521, 21 x 16 mm"
+  mass 2 g
+  // z = 0 is the top of the perfboard; the pin row is on y = 0.
+  sketch board_plan on xy(2.5 mm) {
+    board = rect(21 mm, 16 mm, center: [0, 6.5 mm], corner: 0.8 mm)
+    holes = repeat(circle(d: 3 mm), at: [[-8 mm, 12 mm], [8 mm, 12 mm]])
+    outline = board - holes
+  }
+  board = extrude(board_plan, 1.2 mm)
+  sketch strip_plan on xy { strip = rect(20.3 mm, 2.5 mm) }
+  strip = extrude(strip_plan, 2.5 mm)
+  color strip "#1d1d20"
+  sketch pin_plan on xy(-3 mm) { pins = repeat(rect(0.64 mm, 0.64 mm), at: row(from: [-8.89 mm, 0], to: [8.89 mm, 0], count: 8)) }
+  pins = extrude(pin_plan, 7.6 mm)
+  color pins "#e0b84a"
+  sketch chip_plan on board.top { chip = rect(4 mm, 4 mm, center: [0, 7 mm]) }
+  chip = extrude(chip_plan, 0.9 mm)
+  color chip "#26282c"
+  sketch bits_plan on board.top { bits = repeat(rect(1.6 mm, 0.9 mm), at: [[-5 mm, 5 mm], [-5 mm, 7 mm], [-5 mm, 9 mm], [5 mm, 5 mm], [5 mm, 7 mm], [0, 11.4 mm]]) }
+  bits = extrude(bits_plan, 0.6 mm)
+  color bits "#c9b38a"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

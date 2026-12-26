@@ -1,0 +1,18 @@
+partdown 3
+part "Sekering" {
+  bought
+  material "Glass" (density: 2500 kg/m3)
+  color "#d9e6ea"
+  designation "Sekering kaca berkaki 5 A cepat, 3,6 x 10 mm, dibungkus selongsong bakar"
+  mass 0.4 g
+  // Sits in the cell's plus wire, right in front of its box.
+  sketch tube_plan on xy(-5 mm) { outline = circle(d: 3.6 mm) }
+  tube = extrude(tube_plan, 10 mm)
+  sketch cap_plan on xy(-5.2 mm) { outline = circle(d: 4 mm) }
+  cap_a = extrude(cap_plan, 2.6 mm)
+  color cap_a "#c9ccd1"
+  sketch cap_plan_b on xy(2.6 mm) { outline = circle(d: 4 mm) }
+  cap_b = extrude(cap_plan_b, 2.6 mm)
+  color cap_b "#c9ccd1"
+  frame middle = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,47 @@
+partdown 3
+part "Kaki" {
+  material "PETG"
+  color "#f3e7d3"
+  made by print(walls: 4, infill: 30, supports: false)
+  or made by print, material "PLA"
+  or made by print(process: "SLS"), material "PA12"
+
+  // Hip to sole. why: stubby legs were asked for; the sole is an arc around the hip, so the body stays level as the leg swings.
+  param drop = 40 mm in 38..44 mm "Panjang kaki"
+  param thick = 12.6 mm in 12.2..15 mm "Tebal kaki"
+  let toe_y = -13 mm
+  let heel_y = 8.5 mm
+
+  // One rounded piece: hip disc, chubby leg, big paw with its toes to the front.
+  sketch side_plan on yz {
+    hip = circle(d: 27 mm)
+    limb = slot(from: [0, 0], to: [0, -drop + 12 mm], width: 21 mm, end_width: 17 mm)
+    paw_box = rect(heel_y - toe_y, 14 mm, center: [(heel_y + toe_y) / 2, -drop + 7 mm], corner: 6 mm)
+    sole = circle(r: drop)
+    outline = hip + limb + (paw_box & sole)
+  }
+  leg = extrude(side_plan, thick)
+  outer_slope = chamfer(edges(leg.end, leg.sides), 2 mm)
+  inner_soft = chamfer(edges(leg.start, leg.sides), 1 mm)
+
+  // Clearance for the gearbox boss of the servo.
+  sketch boss_plan on leg.start { boss = circle(d: 19.4 mm) }
+  boss_room = cut(boss_plan, depth: 5.2 mm)
+  // Pocket for the servo's own single-arm horn.
+  // rough: trim the horn if its arm is longer than 16 mm.
+  sketch horn_plan on yz(9.2 mm) { horn = slot(from: [0, 0], to: [0, -14 mm], width: 7.6 mm, end_width: 4.6 mm) }
+  horn_pocket = cut(horn_plan, depth: 9.2 mm)
+  // Two servo screws clamp the leg to the horn; the middle hole reaches the horn's own screw.
+  sketch screw_plan on leg.end { holes = repeat(circle(d: 2.2 mm), at: [[0, -10.4 mm], [0, -14.4 mm]]) }
+  horn_screws = cut(screw_plan)
+  sketch head_plan on leg.end { heads = slot(from: [0, -10.4 mm], to: [0, -14.4 mm], width: 4.6 mm) }
+  screw_heads = cut(head_plan, depth: 1.2 mm)
+  sketch access_plan on leg.end { hole = circle(d: 5.6 mm) }
+  axle_access = cut(access_plan)
+  frame print_bed = place(leg.end, at: [0, 0])
+  frame hip_right = place(origin: [0, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  frame hip_left = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame horn_seat = place(origin: [9.1 mm, 0, 0], z: [1, 0, 0], x: [0, 0, -1])
+  frame screw_a = place(origin: [thick - 1.2 mm, 0, -10.4 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame screw_b = place(origin: [thick - 1.2 mm, 0, -14.4 mm], z: [1, 0, 0], x: [0, 1, 0])
+}

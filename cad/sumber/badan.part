@@ -1,0 +1,128 @@
+partdown 3
+part "Badan bawah" {
+  material "PETG"
+  color "#f3e7d3"
+  made by print(walls: 3, infill: 25, supports: false)
+  or made by print(process: "SLS"), material "PA12"
+  or made by print, material "PLA", warning "PLA bisa melunak di dekat modul cas yang panas"
+
+  // why: the user chose a body 100 mm long, and as narrow and thin as the parts allow.
+  param length = 100 mm in 100..130 mm "Panjang badan"
+  param width = 66 mm in 66..80 mm "Lebar badan"
+  param wall = 2.4 mm in 2..3 mm "Tebal dinding"
+  param floor_t = 2 mm in 1.6..4 mm "Tebal lantai"
+  param tab_t = 2.5 mm in 1.8..3 mm "Tebal telinga servo"
+  param cell_d = 18.4 mm in 18..18.6 mm "Diameter baterai"
+  let hw = width / 2
+  let hl = length / 2
+  // Servo shaft: near the outer ends, as in the user's top-view drawing.
+  let hip_y = hl - 17.2 mm
+  // why: the user wants the servos lying right on the floor.
+  let hip_z = floor_t + 6.2 mm
+  let tab_x = hw - 3 mm
+  let deck_z = floor_t + cell_d + 0.2 mm
+  // The deck rests on the walls and servo ribs, so the tub is as tall as the cell.
+  let height = deck_z
+  let cell_back = hl - wall - 1 mm
+  let cell_front = cell_back - 68 mm
+  let cell_y = (cell_front + cell_back) / 2
+  let servo_top = floor_t + 12.4 mm
+  let screw_x = hw - 10.4 mm
+  let screw_y = hl - 5.6 mm
+  let lid_screws = [[-screw_x, -screw_y], [screw_x, -screw_y], [-screw_x, screw_y], [screw_x, screw_y]]
+  let deck_screws = [[22.5 mm, 10 mm]]
+
+  // Rounded outer block, bevelled at the belly.
+  sketch plan on xy { outline = rect(width, length, corner: 9 mm) }
+  shell_block = extrude(plan, height)
+  belly_bevel = chamfer(edges(shell_block.bottom, shell_block.sides), 0.8 mm)
+
+  // Room for the electronics; the corners stay solid to carry the servos and lid screws.
+  sketch room_plan on xy(height) {
+    room = rect(width - 2 * wall, length - 2 * wall, corner: 9 mm - wall)
+    corner_block = rect(20 mm, 60 mm, center: [tab_x + 4.4 mm, hip_y - 24.6 mm + 30 mm])
+    pair = corner_block + mirror(corner_block, across: y)
+    posts = repeat(circle(d: 9.6 mm), at: lid_screws)
+    outline = room - (pair + mirror(pair, across: x)) - posts
+  }
+  room = cut(room_plan, depth: height - floor_t)
+
+  // Drop-in slots: the servo's ears slide down to the floor, so it lies flat with the shaft out of the side.
+  // rough: MG90 clones differ by a few tenths; only the ears are held.
+  sketch servo_plan on xy(height) {
+    ears = rect(tab_t + 0.4 mm, 32.9 mm, center: [tab_x + 0.1 mm - (tab_t + 0.4 mm) / 2, hip_y - 5.5 mm])
+    case = rect(12 mm, 23.4 mm, center: [tab_x, hip_y - 5.5 mm])
+    one = ears + case
+    pair = one + mirror(one, across: y)
+    outline = pair + mirror(pair, across: x)
+  }
+  servo_slots = cut(servo_plan, depth: height - floor_t)
+
+  // Closed box for the bare cell: plastic on every side keeps wires, solder and warm boards off it.
+  sketch cell_plan on xy(floor_t - 1 mm) {
+    inner = rect(cell_d + 0.6 mm, cell_back - cell_front, center: [0, cell_y], corner: 1 mm)
+    outer = rect(cell_d + 3.4 mm, cell_back - cell_front + 3.2 mm, center: [0, cell_y])
+    outline = outer - inner
+  }
+  cell_box = extrude(cell_plan, deck_z - floor_t + 1 mm)
+  // why: in a nose-first fall the cell rams this wall, so two struts pass the push straight into the chest.
+  sketch strut_plan on xy(floor_t - 1 mm) {
+    ram = rect(cell_d + 3.4 mm, 3.4 mm, center: [0, cell_front - 1.6 mm])
+    strut = rect(3 mm, cell_front + hl - 2 mm, center: [7.4 mm, (cell_front - hl) / 2])
+    outline = ram + strut + mirror(strut, across: y)
+  }
+  struts = extrude(strut_plan, deck_z - floor_t + 1 mm)
+  // Way for the cables across the struts, just behind the chest.
+  sketch pass_plan on xy(deck_z) { pass = rect(24 mm, 7 mm, center: [0, -hl + 9 mm]) }
+  cable_pass = cut(pass_plan, depth: 6 mm)
+  // The two cell wires leave about 65 mm apart, so they can't touch each other.
+  sketch wire_plan on xy(deck_z) {
+    front_wire = rect(5 mm, 5 mm, center: [0, cell_front - 2 mm])
+    rear_wire = rect(4 mm, 5 mm, center: [-cell_d / 2 - 1.2 mm, cell_back - 2.6 mm])
+    outline = front_wire + rear_wire
+  }
+  wire_notches = cut(wire_plan, depth: 5 mm)
+
+  // Posts for the electronics deck; their screws point down beside the cell, not at it.
+  sketch post_plan on xy(floor_t - 1 mm) { posts = repeat(circle(d: 6 mm), at: deck_screws) }
+  deck_posts = extrude(post_plan, deck_z - floor_t + 1 mm)
+  frame deck_top = place(origin: [0, 0, deck_z], z: [0, 0, 1], x: [1, 0, 0])
+  deck_pilots = hole(deck_top, at: deck_screws, d: 2.5 mm, depth: 9 mm)
+
+  // Power switch on the chest, upright so that the wall above it is a short bridge.
+  sketch switch_plan on shell_block.front { opening = rect(8.7 mm, 13.6 mm, center: [0, 9.6 mm]) }
+  switch_hole = cut(switch_plan, depth: wall + 1 mm)
+
+  // Lid screws go up from the belly through the corner posts, so the back stays clean and none points at the cell.
+  // Their upper ends are 45 degree cones, which print with no support and centre the screw heads.
+  let seat_z = height - 1.2 mm
+  sketch lid_well_plan on shell_block.bottom { wells = repeat(circle(d: 6.4 mm), at: lid_screws) }
+  lid_wells = cut(lid_well_plan, depth: seat_z - 1.5 mm)
+  sketch cone_low on xy(seat_z - 1.5 mm) { cone = circle(d: 6.4 mm, center: [screw_x, screw_y]) }
+  sketch cone_high on xy(seat_z) { cone = circle(d: 3.4 mm, center: [screw_x, screw_y]) }
+  lid_cone = cut(loft: [cone_low, cone_high])
+  lid_cone_b = mirror(lid_cone, across: yz)
+  lid_cones = mirror(lid_cone + lid_cone_b, across: xz)
+  lid_holes = hole(shell_block.top, at: lid_screws, d: 3.4 mm)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(shell_block.bottom, at: [0, 0])
+  frame servo_dk = place(origin: [tab_x, -hip_y, hip_z], z: [1, 0, 0], x: [0, 1, 0])
+  frame servo_bk = place(origin: [tab_x, hip_y, hip_z], z: [1, 0, 0], x: [0, -1, 0])
+  frame servo_dr = place(origin: [-tab_x, -hip_y, hip_z], z: [-1, 0, 0], x: [0, 1, 0])
+  frame servo_br = place(origin: [-tab_x, hip_y, hip_z], z: [-1, 0, 0], x: [0, -1, 0])
+  // Hip axes all point the same way, so a positive angle always swings a paw forward.
+  frame hip_dk = place(origin: [hw + 2.2 mm, -hip_y, hip_z], z: [-1, 0, 0], x: [0, 1, 0])
+  frame hip_bk = place(origin: [hw + 2.2 mm, hip_y, hip_z], z: [-1, 0, 0], x: [0, 1, 0])
+  frame hip_dr = place(origin: [-hw - 2.2 mm, -hip_y, hip_z], z: [-1, 0, 0], x: [0, 1, 0])
+  frame hip_br = place(origin: [-hw - 2.2 mm, hip_y, hip_z], z: [-1, 0, 0], x: [0, 1, 0])
+  frame cell_seat = place(origin: [0, cell_y, floor_t + cell_d / 2], z: [0, -1, 0], x: [1, 0, 0])
+  frame deck_seat = place(origin: [0, 0, deck_z], z: [0, 0, 1], x: [1, 0, 0])
+  frame lid_screw_a = place(origin: [-screw_x, -screw_y, seat_z - 1.05 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame lid_screw_b = place(origin: [screw_x, -screw_y, seat_z - 1.05 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame lid_screw_c = place(origin: [-screw_x, screw_y, seat_z - 1.05 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame lid_screw_d = place(origin: [screw_x, screw_y, seat_z - 1.05 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame switch_seat = place(origin: [0, -hl, 9.6 mm], z: [0, -1, 0], x: [0, 0, 1])
+  frame fuse_seat = place(origin: [0, cell_front - 9 mm, floor_t + 2.4 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame cap_seat = place(origin: [20 mm, 25.5 mm, servo_top + 5.2 mm], z: [0, 1, 0], x: [1, 0, 0])
+}

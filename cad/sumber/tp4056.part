@@ -1,0 +1,37 @@
+partdown 3
+part "TP4056" {
+  bought
+  material "FR4" (density: 1850 kg/m3)
+  color "#1f63b8"
+  designation "Modul cas TP4056 USB-C 1 A dengan proteksi (B+ B- OUT+ OUT-), 28 x 17 mm"
+  mass 2.2 g
+  // +X is the USB-C end. z = 0 is the back of the board.
+  sketch board_plan on xy {
+    board = rect(28 mm, 17 mm, center: [-14 mm, 0], corner: 0.5 mm)
+    pads = repeat(circle(d: 1.2 mm), at: [[-26.2 mm, -7 mm], [-26.2 mm, -3.4 mm], [-26.2 mm, 3.4 mm], [-26.2 mm, 7 mm]])
+    outline = board - pads
+  }
+  board = extrude(board_plan, 1.2 mm)
+  sketch pad_plan on board.top { rings = repeat(rect(2.6 mm, 2.6 mm) - circle(d: 1.2 mm), at: [[-26.2 mm, -7 mm], [-26.2 mm, -3.4 mm], [-26.2 mm, 3.4 mm], [-26.2 mm, 7 mm]]) }
+  pads = extrude(pad_plan, 0.1 mm)
+  color pads "#e0c169"
+  sketch usb_plan on yz(0.6 mm) { shell = rect(8.9 mm, 3.2 mm, center: [0, 2.8 mm], corner: 1.4 mm) }
+  usb = extrude(usb_plan, 7.3 mm, down: true)
+  sketch mouth_plan on usb.start { mouth = rect(8.1 mm, 2.4 mm, center: [0, 2.8 mm], corner: 1.1 mm) - rect(6 mm, 0.7 mm, center: [0, 2.8 mm]) }
+  usb_mouth = cut(mouth_plan, depth: 5 mm)
+  color usb "#c9ccd1"
+  // TP4056 charger chip, then the DW01 and 8205A of the protection.
+  sketch chip_plan on board.top { chip = rect(4.9 mm, 3.9 mm, center: [-13 mm, 0]) }
+  chip = extrude(chip_plan, 1.5 mm)
+  color chip "#26282c"
+  sketch guard_plan on board.top { guards = rect(3 mm, 4.4 mm, center: [-20.6 mm, 2.6 mm]) + rect(2.9 mm, 1.6 mm, center: [-20.6 mm, -3 mm]) }
+  guards = extrude(guard_plan, 1.1 mm)
+  color guards "#26282c"
+  sketch led_plan on board.top { leds = repeat(rect(1.6 mm, 0.8 mm), at: [[-3 mm, 6.8 mm], [-3 mm, -6.8 mm]]) }
+  leds = extrude(led_plan, 0.6 mm)
+  color leds "#e8432e"
+  sketch bits_plan on board.top { bits = repeat(rect(1 mm, 2 mm), at: [[-9 mm, 5.6 mm], [-11 mm, 5.6 mm], [-13 mm, 5.6 mm], [-9 mm, -5.6 mm], [-13 mm, -5.6 mm], [-16.4 mm, -5.6 mm]]) }
+  bits = extrude(bits_plan, 0.7 mm)
+  color bits "#c9b38a"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

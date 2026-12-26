@@ -1,0 +1,51 @@
+partdown 3
+part "Kepala" {
+  material "PETG"
+  color "#e39a5b"
+  made by print(walls: 2, infill: 10, supports: false)
+  or made by print, material "PLA"
+  or made by print(process: "SLS"), material "PA12"
+
+  // why: the user wants the whole head as one part, printed with no supports.
+  // It lies on its back with the face up, so the eyes, muzzle and nose can be round and still need none.
+  param width = 53 mm in 48..60 mm "Lebar kepala"
+  param tall = 40 mm in 36..46 mm "Tinggi kepala"
+  let back_y = 29 mm
+  let face_y = -9.2 mm
+
+  // Floppy ears. Their rear edge leans 45 degrees, so they print in the air without support.
+  sketch ear_plan on yz(15 mm) { ear = slot(from: [9.8 mm, 24 mm], to: [8.2 mm, 11.6 mm], width: 13 mm, end_width: 18 mm) }
+  ear_right = extrude(ear_plan, width / 2 + 5.2 mm - 15 mm)
+  ear_soft = fillet(edges(ear_right.end, ear_right.sides), 3 mm)
+  sketch lean_plan on xy(tall) { behind = polygon([[14 mm, width / 2 + 0.4 mm], [width / 2 + 10 mm, 4.4 mm], [width / 2 + 10 mm, 40 mm], [14 mm, 40 mm]]) }
+  ear_lean = cut(lean_plan, depth: tall)
+  ear_left = mirror(ear_right + ear_soft + ear_lean, across: yz)
+
+  sketch front_view on xz(-back_y) { outline = rect(width, tall, center: [0, tall / 2], corner: [8.5 mm, 8.5 mm, 17 mm, 17 mm]) }
+  skull = extrude(front_view, back_y - face_y)
+  // 45 degrees around the bed face, blended into the sides.
+  back_slope = chamfer(edges(skull.start, skull.sides), 6 mm)
+  back_soft = fillet(edges(back_slope, skull.sides), 7 mm)
+  face_soft = fillet(edges(skull.end, skull.sides), 8 mm)
+
+  // Muzzle, nose and eyes grow straight out of the face.
+  sketch muzzle_plan on xz(-face_y - 3 mm) { outline = rect(26 mm, 17 mm, center: [0, 11.5 mm], corner: 8 mm) }
+  muzzle = extrude(muzzle_plan, 11.6 mm)
+  muzzle_soft = fillet(edges(muzzle.end, muzzle.sides), 5 mm)
+  color muzzle "#f3e7d3"
+  sketch nose_plan on xz(-face_y + 7.6 mm) { outline = rect(9 mm, 6 mm, center: [0, 14.1 mm], corner: 2.8 mm) }
+  nose = extrude(nose_plan, 3.8 mm)
+  nose_soft = fillet(edges(nose.end, nose.sides), 2.3 mm)
+  color nose "#2d211f"
+  sketch eye_plan on xz(-face_y - 1 mm) { eyes = circle(d: 12 mm, center: [-13 mm, 26 mm]) + circle(d: 12 mm, center: [13 mm, 26 mm]) }
+  eyes = extrude(eye_plan, 5.4 mm)
+  eyes_soft = fillet(edges(eyes.end, eyes.sides), 4.2 mm)
+  color eyes "#2d211f"
+
+  color ear_right "#7a4a32"
+  color ear_left "#7a4a32"
+
+  screw_pilots = hole(skull.bottom, at: [[-8 mm, -12 mm], [8 mm, -12 mm]], d: 2.5 mm, depth: 8 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(skull.start, at: [0, 20 mm])
+}

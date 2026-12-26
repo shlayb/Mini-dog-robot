@@ -1,0 +1,18 @@
+partdown 3
+part "Sekrup poros servo" {
+  bought
+  material "304 stainless"
+  color "#c4c8cc"
+  designation ""
+  param length = 5 mm in 3..20 mm "Panjang"
+  // z = 0 is the underside of the head.
+  sketch head_plan on xy { outline = circle(d: 4 mm) }
+  head = extrude(head_plan, 1.5 mm)
+  dome = chamfer(edges(head.end), 0.45 mm)
+  sketch shank_plan on xy { outline = circle(d: 2 mm) }
+  shank = extrude(shank_plan, length, down: true)
+  tip = chamfer(edges(shank.end), 0.5 mm)
+  sketch cross_plan on head.end { cross = rect(2.2 mm, 0.56 mm) + rect(0.56 mm, 2.2 mm) }
+  cross = cut(cross_plan, depth: 0.68 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

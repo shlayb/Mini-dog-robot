@@ -1,0 +1,14 @@
+partdown 3
+part "Kapasitor" {
+  bought
+  material "ABS"
+  color "#3a3f8c"
+  designation "Kapasitor elko 1000 uF 10 V low ESR, 10 x 17 mm"
+  mass 2 g
+  // Buffers the servos' starting current on the 5 V line.
+  sketch can_plan on xy(-8.5 mm) { outline = circle(d: 10 mm) }
+  can = extrude(can_plan, 17 mm)
+  rim = chamfer(edges(can.end) + edges(can.start), 0.5 mm)
+  color can.end "#c9ccd1"
+  frame middle = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

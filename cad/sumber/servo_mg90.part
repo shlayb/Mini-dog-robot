@@ -1,0 +1,35 @@
+partdown 3
+part "Servo MG90" {
+  bought
+  material "ABS"
+  color "#3b7fd4"
+  designation "Servo MG90S, gigi logam, 22,8 x 12,4 x 32,3 mm"
+  mass 13.4 g
+  let torque_limit = 0.18 Nm
+  let speed_limit = 600 deg/s
+  // Sizes from a MG90S datasheet: 32.5 / 22.8 / 28.4 / 12.4 / 32.1 / 18.5 mm. rough: ear thickness and hole spacing. z = 0 is the shaft side of the ears.
+  sketch case_plan on xy(-18.5 mm) { outline = rect(22.8 mm, 12.4 mm, center: [5.5 mm, 0], corner: 0.6 mm) }
+  case = extrude(case_plan, 22.7 mm)
+  sketch ear_plan on xy(-2.5 mm) {
+    ears = rect(32.1 mm, 12.4 mm, center: [5.5 mm, 0], corner: 0.8 mm)
+    holes = circle(d: 2.2 mm, center: [-8.4 mm, 0]) + circle(d: 2.2 mm, center: [19.4 mm, 0])
+    outline = ears - holes
+  }
+  ears = extrude(ear_plan, 2.5 mm)
+  sketch boss_plan on case.end {
+    outline = circle(d: 11.8 mm) + circle(d: 5.6 mm, center: [6 mm, 0])
+  }
+  gearbox = extrude(boss_plan, 5.7 mm)
+  sketch shaft_plan on gearbox.end { outline = gear(20, module: 0.22 mm) }
+  shaft = extrude(shaft_plan, 3.9 mm)
+  color shaft "#d9b45a"
+  shaft_screw = hole(shaft.end, at: [0, 0], d: 1.8 mm, depth: 5.2 mm)
+  // Cable outlet on the short side nearest the shaft.
+  sketch cable_plan on xy(-15.5 mm) { outline = rect(1.6 mm, 3.8 mm, center: [-6.5 mm, 0]) }
+  cable = extrude(cable_plan, 1.4 mm)
+  color cable "#8a4b2a"
+  sketch label_plan on case.back { label = rect(18 mm, 13 mm, center: [-5.5 mm, -10 mm]) }
+  label = cut(label_plan, depth: 0.1 mm)
+  color label "#f0f0f0"
+  frame ears_top = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

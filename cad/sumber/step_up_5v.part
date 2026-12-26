@@ -1,0 +1,22 @@
+partdown 3
+part "Step-up 5 V" {
+  bought
+  material "FR4" (density: 1850 kg/m3)
+  color "#1d6b46"
+  designation "Pololu U3V70F5, step-up 5 V, masukan 2,9 sampai 5 V, 15,2 x 40,6 x 4,6 mm"
+  mass 3.6 g
+  // Outline sizes from the maker's page; rough: the places of the parts on the board. z = 0 is the back of the board.
+  sketch board_plan on xy {
+    board = rect(40.6 mm, 15.2 mm, corner: 0.5 mm)
+    pads = repeat(circle(d: 1 mm), at: [[-18.6 mm, -5 mm], [-18.6 mm, -2.5 mm], [-18.6 mm, 0], [-18.6 mm, 2.5 mm], [18.6 mm, -5 mm], [18.6 mm, -2.5 mm], [18.6 mm, 0], [18.6 mm, 2.5 mm]])
+    outline = board - pads
+  }
+  board = extrude(board_plan, 1.6 mm)
+  sketch coil_plan on board.top { coil = rect(8.4 mm, 8.4 mm, center: [2 mm, 0], corner: 1 mm) }
+  coil = extrude(coil_plan, 3 mm)
+  color coil "#3a3c40"
+  sketch chip_plan on board.top { chip = rect(4.5 mm, 3.5 mm, center: [-6 mm, 0]) + rect(3.2 mm, 5 mm, center: [10 mm, -3 mm]) + rect(3.2 mm, 5 mm, center: [10 mm, 3.6 mm]) }
+  chips = extrude(chip_plan, 1.4 mm)
+  color chips "#26282c"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

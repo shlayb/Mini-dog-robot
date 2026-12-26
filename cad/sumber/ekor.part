@@ -1,0 +1,26 @@
+partdown 3
+part "Ekor" {
+  material "PETG"
+  color "#e39a5b"
+  made by print(walls: 4, infill: 40, supports: false)
+  or made by print, material "TPU"
+  or made by print, material "PLA"
+
+  param wide = 13 mm in 8..14 mm "Lebar ekor"
+  // Rounded foot that sits in the lid; two screws come up from inside the lid.
+  sketch foot_plan on xy { outline = rect(23 mm, 13 mm, corner: 6 mm) }
+  foot = extrude(foot_plan, 9.4 mm)
+  foot_soft = fillet(edges(foot.top, foot.sides), 2.6 mm)
+  // Short perky puppy tail: wide at the root, curling up and back to a thin tip.
+  // Nothing leans past 45 degrees, so it prints standing.
+  sketch side_plan on yz {
+    outline = path([-5.5 mm, 5 mm], line([5.5 mm, 5 mm]), arc([14 mm, 20 mm], radius: 33 mm, way: cw), arc([10.6 mm, 22.4 mm], through: [13.2 mm, 22 mm]), arc([-5.5 mm, 8 mm], through: [-0.6 mm, 17 mm]))
+  }
+  // why: a sideways knock used to snap a slim tail at its root, so it is chubby and flares into the foot.
+  tail = extrude(side_plan, wide, both: true)
+  root_flare = fillet(edges(tail.start + tail.end, foot.top), 1.8 mm)
+  tail_soft = chamfer(edges(tail.start + tail.end, tail.sides), 2 mm)
+  screw_pilots = hole(foot.bottom, at: [[-8.2 mm, 0], [8.2 mm, 0]], d: 2.5 mm, depth: 7.2 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(foot.bottom, at: [0, 0])
+}

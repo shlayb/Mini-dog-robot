@@ -1,0 +1,19 @@
+partdown 3
+part "Saklar" {
+  bought
+  material "ABS"
+  color "#26282c"
+  designation "Saklar rocker KCD11 10 x 15 mm, 3 A"
+  mass 2.4 g
+  sketch bezel_plan on xy { bezel = rect(15 mm, 10.4 mm, corner: 1 mm) }
+  bezel = extrude(bezel_plan, 1.8 mm)
+  sketch body_plan on xy { body = rect(13 mm, 8.2 mm) }
+  body = extrude(body_plan, 9 mm, down: true)
+  sketch rocker_plan on xz { rocker = polygon([[-5.4 mm, 1 mm], [5.4 mm, 1 mm], [5.4 mm, 4 mm], [0, 2.4 mm], [-5.4 mm, 2.4 mm]]) }
+  rocker = extrude(rocker_plan, 6.4 mm, both: true)
+  color rocker "#d8432e"
+  sketch pin_plan on body.end { pins = repeat(rect(0.8 mm, 4 mm), at: [[-3.6 mm, 0], [3.6 mm, 0]]) }
+  pins = extrude(pin_plan, 4 mm)
+  color pins "#c9ccd1"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
